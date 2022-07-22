@@ -20,10 +20,22 @@ val mediaFormat = MediaFormat.createVideoFormat("video/avc", 1280, 720)
     }
 ```
 
-Values above will produce a "typical" 720p (HD) video track with landscape orientation in H.264 encoding. You can play with values to get the desired size/quality. 
+Values above will produce a "typical" 720p (HD) video track with landscape orientation in H.264 encoding. You can play with values to get the desired size/quality/orientation. 
 
+We can now pass the `mediaFormat` as target video format in `transform` API:
 
+```java
+mediaTransformer.transform(
+    UUID.randomUUID.toString(),
+    sourceMediaUri,
+    targetFilePath,
+    videoFormat,
+    null,
+    listener,
+    null);
+```
 
+This should do the trick. We are passing `null` for audio format, which means that audio track will be copied "as is". We are also passing 'null` for `TransformationOptions`, which means that entire video will be transcoded and `listener` will be called 100 times with progress update.
 
 Couple of notes on parameters:
 * Video frame contents will be scaled to fit the target resolution. To avoid distortion, make sure that target video has the same aspect ratio as source video.

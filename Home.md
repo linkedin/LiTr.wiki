@@ -1,5 +1,5 @@
 ### How-To's
-* Change resolution/bitrate of video track
+* [Change resolution/bitrate of video track](https://github.com/linkedin/LiTr/wiki/Change-video-resolution-bitrate)
 * Change parameters of audio track
 * Transcode video into HEVC
 * Transcode video into VP8/VP9

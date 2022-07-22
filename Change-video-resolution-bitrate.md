@@ -1,0 +1,34 @@
+To change resolution and/or bitrate of a video track, we simply need to pass in an instance of `MediaFormat` with required values:
+
+Java:
+```java
+MediaFormat mediaFormat = MediaFormat.createVideoFormat("video/avc", 1280, 720);
+mediaFormat.setInteger(MediaFormat.KEY_BIT_RATE, 9_000_000);
+mediaFormat.setInteger(MediaFormat.KEY_I_FRAME_INTERVAL, 3);
+mediaFormat.setInteger(MediaFormat.KEY_FRAME_RATE, 30);
+mediaFormat.setInteger(KEY_ROTATION, 0)
+```
+
+Kotlin:
+```kotlin
+val mediaFormat = MediaFormat.createVideoFormat("video/avc", 1280, 720)
+    .apply {
+          setInteger(MediaFormat.KEY_BIT_RATE, 9_000_000)
+          setInteger(MediaFormat.KEY_I_FRAME_INTERVAL, 3)
+          setInteger(MediaFormat.KEY_FRAME_RATE, 30)
+          setInteger(KEY_ROTATION, 0)
+    }
+```
+
+Values above will produce a "typical" 720p (HD) video track with landscape orientation in H.264 encoding. You can play with values to get the desired size/quality. 
+
+
+
+
+Couple of notes on parameters:
+* Video frame contents will be scaled to fit the target resolution. To avoid distortion, make sure that target video has the same aspect ratio as source video.
+* Bitrate is provided in bps (bits per second) and determines the quality and size of target video. There is a helper method that will estimate that size, its underlying formula is simple: `size = bitrate * duration`. Keep in mind that parameter is in bits (not bytes) per second.
+* Lower bitrate will produce smaller size video, but may result in visual artifacts (blockiness, etc.) due to more aggressive compression. Inspect your transcoded videos visually while experimenting with bitrate/resolution especially with low bitrates.
+* Smaller key frame interval will provide better seeking granularity/speed (seeking to key frames is quick) but will result in bigger file.
+* Typical frame rate is 30. You might want to simply use frame rate of the source video.
+* Rotation is specified in degrees in increments of 90 and defines orientation of target video: 0 - landscape, 90 - portrait, 180 - reverse landscape, 270 - reverse portrait. Resolution does not have to change when rotating a video: 1280x720 video with rotation of 90 will be played as a portrait video.

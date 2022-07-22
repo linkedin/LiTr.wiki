@@ -2,16 +2,16 @@ To change resolution and/or bitrate of a video track, we simply need to pass in 
 
 Java:
 ```java
-MediaFormat mediaFormat = MediaFormat.createVideoFormat("video/avc", 1280, 720);
-mediaFormat.setInteger(MediaFormat.KEY_BIT_RATE, 9_000_000);
-mediaFormat.setInteger(MediaFormat.KEY_I_FRAME_INTERVAL, 3);
-mediaFormat.setInteger(MediaFormat.KEY_FRAME_RATE, 30);
-mediaFormat.setInteger(KEY_ROTATION, 0)
+MediaFormat videoFormat = MediaFormat.createVideoFormat("video/avc", 1280, 720);
+videoFormat.setInteger(MediaFormat.KEY_BIT_RATE, 9_000_000);
+videoFormat.setInteger(MediaFormat.KEY_I_FRAME_INTERVAL, 3);
+videoFormat.setInteger(MediaFormat.KEY_FRAME_RATE, 30);
+videoFormat.setInteger(KEY_ROTATION, 0)
 ```
 
 Kotlin:
 ```kotlin
-val mediaFormat = MediaFormat.createVideoFormat("video/avc", 1280, 720)
+val videoFormat = MediaFormat.createVideoFormat("video/avc", 1280, 720)
     .apply {
           setInteger(MediaFormat.KEY_BIT_RATE, 9_000_000)
           setInteger(MediaFormat.KEY_I_FRAME_INTERVAL, 3)
@@ -35,7 +35,33 @@ mediaTransformer.transform(
     null);
 ```
 
-This should do the trick. We are passing `null` for audio format, which means that audio track will be copied "as is". We are also passing 'null` for `TransformationOptions`, which means that entire video will be transcoded and `listener` will be called 100 times with progress update.
+This should do the trick - every video track will be transcoded with provided parameters. We are passing `null` for audio format, which means that audio track will be copied "as is". We are also passing `null` for `TransformationOptions`, which means that entire video will be transcoded and `listener` will be called 100 times with progress update.
+
+If you are using a `TrackTransform` API, you should use `videoFormat` when setting up `TrackTransform` instance for a video track...
+
+```java
+MediaSource = new MediaExtractorMediaSource(context, sourceUri);
+MediaTarget = new MediaMuxerMediaTarget(outputFilePath, targetTrackCount, rotation, MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4);
+TrackTransform videoTrackTransform = new TrackTransform.Builder(mediaSource, sourceTrackIndex, mediaTarget)
+    .setTargetTrack(targetTrack)
+    .setDecoder(new MediaCodecDecoder())
+    .setEncoder(new MediaCodecEncoder())
+    .setRenderer(new GlVideoRenderer())
+    .build());
+```
+... and then pass it to `transform` API that accepts `TrackTransform`s:
+
+```java
+List<TrackTransform> trackTransforms = new ArrayList<>();
+trackTransforms.add(videoTrackTransform);
+trackTransforms.add(audioTrackTransform);
+mediaTransformer.transform(
+    UUID.randomUUID.toString(),
+    trackTransforms,
+    listener,
+    MediaTransformer.GRANULARITY_DEFAULT);
+```
+Using `TrackTransform` API allows per-track manipulation - things like transcoding different video tracks with different resolution/bitrate, adding/removing tracks, using custom containers/decoders, etc. 
 
 Couple of notes on parameters:
 * Video frame contents will be scaled to fit the target resolution. To avoid distortion, make sure that target video has the same aspect ratio as source video.

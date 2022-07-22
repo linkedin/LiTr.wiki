@@ -1,4 +1,4 @@
-## Change resolution/bitrate of video track
+# Change resolution/bitrate of video track
 
 To change resolution and/or bitrate of a video track, we simply need to pass in an instance of `MediaFormat` with required values:
 
@@ -72,3 +72,14 @@ Couple of notes on parameters:
 * Smaller key frame interval will provide better seeking granularity/speed (seeking to key frames is quick) but will result in bigger file.
 * Typical frame rate is 30. You might want to simply use frame rate of the source video.
 * Rotation is specified in degrees in increments of 90 and defines orientation of target video: 0 - landscape, 90 - portrait, 180 - reverse landscape, 270 - reverse portrait. Resolution does not have to change when rotating a video: 1280x720 video with rotation of 90 will be played as a portrait video.
+
+# Change parameters of audio track
+# Transcode video into HEVC
+# Transcode video into VP8/VP9
+# Trim video
+# Crop video
+# Remove audio track
+# Apply video effect
+# Apply audio effect
+# Apply video watermark
+# Apply audio "voiceover"

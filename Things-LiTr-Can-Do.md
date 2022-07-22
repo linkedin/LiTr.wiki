@@ -74,6 +74,14 @@ Couple of notes on parameters:
 * Rotation is specified in degrees in increments of 90 and defines orientation of target video: 0 - landscape, 90 - portrait, 180 - reverse landscape, 270 - reverse portrait. Resolution does not have to change when rotating a video: 1280x720 video with rotation of 90 will be played as a portrait video.
 
 # Change parameters of audio track
+Similar to modifying video track, changing audio track parameters is also accomplished by creating and configuring an instance of `MediaFormat`:
+
+```java
+MediaFormat audioMediaFormat = MediaFormat.createAudioFormat("audio/mp4-latm", 48000, 2);
+audioMediaFormat.setInteger(MediaFormat.KEY_BIT_RATE, 192_000);
+```
+
+
 # Transcode video into HEVC
 # Transcode video into VP8/VP9
 # Trim video
